@@ -17,15 +17,19 @@ Este projeto utiliza **Programação Dinâmica** através do algoritmo **Knapsac
 
 <p align="center"><b>Imagem 1: Seleção de Itens</b></p>
 
-![Seleção de Itens](screenshots/seleção_itens.png)
+![Seleção de Itens](assets/selecao_itens.png)
 
 <p align="center"><b>Imagem 2: Resultados do Algoritmo</b></p>
 
-![Resultados do Algoritmo](screenshots/resultados_algoritmo.png)
+![Resultados do Algoritmo](assets/resultados_algoritmo.png)
 
-<p align="center"><b>Imagem 3: Guia de Uso</b></p>
+<p align="center"><b>Imagem 3: Análise do Algoritmo</b></p>
 
-![Guia de Uso](screenshots/guia_uso.png)
+![Análise do Algoritmo](assets/analise_algoritmo.png)
+
+<p align="center"><b>Imagem 4: Guia de Uso</b></p>
+
+![Guia de Uso](assets/guia_uso.png)
 
 ## Instalação e Uso
 
