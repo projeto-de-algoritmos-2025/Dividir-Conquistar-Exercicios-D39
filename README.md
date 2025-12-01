@@ -1,45 +1,14 @@
-**!! Atenção: Renomeie o seu repositório para (Tema)_(NomeDoProjeto). !!** 
+# Simulador de Bagagem - Algoritmo Knapsack
 
-Temas:
- - Grafos1
- - Grafos2
- - PD
- - D&C
- - Greed
- - Final 
- 
- **!! *Não coloque os nomes dos alunos no título do repositório*. Exemplo de título correto: Grafos2_Labirinto-do-Minotauro !!**
- 
- (Apague essa seção)
-
-# NomedoProjeto
-
-**Número da Lista**: X<br>
-**Conteúdo da Disciplina**: XXXXXXXXXX<br>
+**Conteúdo da Disciplina**: Programação Dinâmica (PD)<br>
+**Dupla**: 39   
 
 ## Alunos
-|Matrícula | Aluno |
+| Matrícula    | Aluno |
 | -- | -- |
-| xx/xxxxxx  |  xxxx xxxx xxxxx |
-| xx/xxxxxx  |  xxxx xxxx xxxxx |
+| 19/0083590    | Amanda Alves Campos |
+| 21/1062900    | Caio Lucas Lelis Borges |
 
 ## Sobre 
-Descreva os objetivos do seu projeto e como ele funciona. 
 
-## Screenshots
-Adicione 3 ou mais screenshots do projeto em funcionamento.
-
-## Instalação 
-**Linguagem**: xxxxxx<br>
-**Framework**: (caso exista)<br>
-Descreva os pré-requisitos para rodar o seu projeto e os comandos necessários.
-
-## Uso 
-Explique como usar seu projeto caso haja algum passo a passo após o comando de execução.
-
-## Outros 
-Quaisquer outras informações sobre seu projeto podem ser descritas abaixo.
-
-
-
-
+Este projeto utiliza **Programação Dinâmica** através do algoritmo **Knapsack (Mochila)**. O projeto simula uma situação real: **montar a bagagem ideal para uma viagem**, respeitando os limites de peso das companhias aéreas.
