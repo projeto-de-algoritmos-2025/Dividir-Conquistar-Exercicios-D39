@@ -546,7 +546,208 @@ def mostrar_tabela_dp_simples(solver):
             height=400
         )
         
-        st.plotly_chart(fig, use_container_width=True, key=f"dp_table_{incrementar_contador()}")      
+        st.plotly_chart(fig, use_container_width=True, key=f"dp_table_{incrementar_contador()}")
+
+def mostrar_resultados_analises():
+    """Mostra resultados e análises simplificados"""
+    
+    if not st.session_state.algoritmo_executado or not st.session_state.resultado:
+        st.warning("Execute o algoritmo primeiro para ver os resultados")
+        return
+    
+    resultado = st.session_state.resultado
+    solver = st.session_state.solver
+    stats = solver.obter_estatisticas()
+    
+    st.subheader("Resultados da Otimização")
+    
+    # Métricas principais
+    col1, col2, col3, col4 = st.columns(4)
+    
+    with col1:
+        st.metric("Utilidade Máxima", resultado['utilidade_maxima'])
+    
+    with col2:
+        st.metric("Peso Usado", f"{stats['peso_total']:.1f}kg")
+    
+    with col3:
+        st.metric("Eficiência", f"{stats['utilizacao_capacidade']:.1f}%")
+    
+    with col4:
+        st.metric("Itens Selecionados", stats['numero_itens'])
+    
+    # Itens na Bagagem Otimizada
+    if resultado['itens_selecionados']:
+        st.subheader("Itens na Bagagem Otimizada")
+        
+        df_resultado = pd.DataFrame([
+            {
+                'Item': item.nome,
+                'Peso (kg)': f"{item.peso_display():.1f}",
+                'Utilidade': item.utilidade,
+                'Categoria': item.categoria
+            }
+            for item in resultado['itens_selecionados']
+        ])
+        
+        st.dataframe(df_resultado, use_container_width=True, hide_index=True)
+        
+        # Utilidade dos Itens Selecionados
+        st.subheader("Utilidade dos Itens Selecionados")
+        fig_bar = px.bar(
+            df_resultado, 
+            x='Item', 
+            y='Utilidade',
+            title="Utilidade dos Itens Selecionados"
+        )
+        fig_bar.update_xaxes(tickangle=45)
+        st.plotly_chart(fig_bar, use_container_width=True, key=f"bar_chart_{incrementar_contador()}")
+        
+        # Análise de Resultados
+        st.subheader("Análise de Resultados")
+        
+        # Resumo da Otimização
+        st.subheader("Resumo da Otimização")
+        st.success(f"""
+        **Resultado Final:**
+        - {stats['numero_itens']} itens foram selecionados
+        - {stats['peso_total']:.1f}kg de {solver.capacidade_kg}kg utilizados ({stats['utilizacao_capacidade']:.1f}%)
+        - {stats['utilidade_total']} pontos de utilidade total
+        - {stats['capacidade_restante']:.1f}kg de espaço restante
+        """)
+        
+        # Itens Incluídos e Não Incluídos
+        st.subheader("Itens Incluídos e Não Incluídos")
+        
+        # Separa itens incluídos e não incluídos
+        itens_incluidos = resultado['itens_selecionados']
+        todos_itens_considerados = []
+        
+        # Reconstrói lista de todos os itens considerados
+        for item in solver.itens:
+            item_original = Item(
+                item.nome,
+                item.peso_original if hasattr(item, 'peso_original') else item.peso / 10,
+                item.utilidade,
+                item.categoria
+            )
+            todos_itens_considerados.append(item_original)
+        
+        # Identifica itens não incluídos
+        nomes_incluidos = {item.nome for item in itens_incluidos}
+        itens_nao_incluidos = [item for item in todos_itens_considerados if item.nome not in nomes_incluidos]
+        
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            st.markdown("**Itens Incluídos**")
+            if itens_incluidos:
+                df_incluidos = pd.DataFrame([
+                    {
+                        'Item': item.nome,
+                        'Peso (kg)': f"{item.peso_display():.1f}",
+                        'Utilidade': item.utilidade,
+                        'Razão U/P': f"{item.razao_utilidade_peso():.1f}"
+                    }
+                    for item in itens_incluidos
+                ])
+                st.dataframe(df_incluidos, hide_index=True)
+        
+        with col2:
+            st.markdown("**Itens Não Incluídos**")
+            if itens_nao_incluidos:
+                df_nao_incluidos = pd.DataFrame([
+                    {
+                        'Item': item.nome,
+                        'Peso (kg)': f"{item.peso:.1f}",
+                        'Utilidade': item.utilidade,
+                        'Razão U/P': f"{item.razao_utilidade_peso():.1f}"
+                    }
+                    for item in itens_nao_incluidos
+                ])
+                st.dataframe(df_nao_incluidos, hide_index=True)
+            else:
+                st.success("Todos os itens foram incluídos!")
+        
+        # Observações sobre a Decisão
+        st.subheader("Observações sobre a Decisão")
+        
+        if stats['utilizacao_capacidade'] >= 95:
+            st.info("Excelente utilização da capacidade - quase sem desperdício")
+        elif stats['utilizacao_capacidade'] > 70:
+            st.info("Boa utilização do espaço disponível")
+        else:
+            st.warning("Espaço subutilizado - considere incluir mais itens")
+        
+        # Por que alguns itens não foram incluídos
+        with st.expander("Por que alguns itens não foram incluídos?"):
+            st.write("""
+            **O algoritmo Knapsack com Programação Dinâmica encontra a solução ÓTIMA**, mas isso não significa incluir sempre os itens com maior razão utilidade/peso. Principais motivos:
+            
+            **1. Restrição de Peso Total**
+            - Alguns itens podem ser muito pesados para o espaço restante
+            - O algoritmo prioriza combinações que maximizam a utilidade total
+            
+            **2. Complementaridade**  
+            - Dois itens menores podem ser mais valiosos que um item grande
+            - O algoritmo considera todas as combinações possíveis
+            
+            **3. Eficiência da Combinação**
+            - Um item com razão U/P menor pode "completar" melhor o espaço
+            - O objetivo é utilidade total máxima, não razão individual máxima
+            
+            **4. Programação Dinâmica vs Algoritmo Ganancioso**
+            - Ganancioso: sempre pega item com maior razão U/P que cabe
+            - DP: avalia se é melhor incluir ou não cada item considerando futuras possibilidades
+            """)
+        
+        # Comparar com Outro Tipo de Bagagem
+        if st.button("Comparar com Outro Tipo de Bagagem"):
+            comparar_bagagens(solver)
+
+def comparar_bagagens(solver_atual):
+    """Compara com o outro tipo de bagagem"""
+    
+    capacidade_atual = solver_atual.capacidade_kg
+    capacidade_alternativa = 23 if capacidade_atual == 10 else 10
+    tipo_alternativo = "Despacho (23kg)" if capacidade_atual == 10 else "Mão (10kg)"
+    
+    # Cria solver alternativo
+    solver_alt = KnapsackSolver(capacidade_alternativa)
+    
+    # Adiciona os mesmos itens originais
+    for item in solver_atual.itens:
+        item_original = Item(
+            item.nome,
+            item.peso_original if hasattr(item, 'peso_original') else item.peso / 10,
+            item.utilidade,
+            item.categoria
+        )
+        solver_alt.adicionar_item(item_original)
+    
+    resultado_alt = solver_alt.resolver()
+    stats_alt = solver_alt.obter_estatisticas()
+    
+    st.subheader(f"Comparação com Bagagem de {tipo_alternativo}")
+    
+    # Tabela comparativa
+    df_comparacao = pd.DataFrame({
+        'Métrica': ['Utilidade', 'Peso Usado (kg)', 'Eficiência (%)', 'Itens'],
+        f'Atual ({capacidade_atual}kg)': [
+            solver_atual.obter_estatisticas()['utilidade_total'],
+            f"{solver_atual.obter_estatisticas()['peso_total']:.1f}",
+            f"{solver_atual.obter_estatisticas()['utilizacao_capacidade']:.1f}",
+            solver_atual.obter_estatisticas()['numero_itens']
+        ],
+        f'{tipo_alternativo}': [
+            resultado_alt['utilidade_maxima'],
+            f"{stats_alt['peso_total']:.1f}",
+            f"{stats_alt['utilizacao_capacidade']:.1f}",
+            stats_alt['numero_itens']
+        ]
+    })
+    
+    st.dataframe(df_comparacao, hide_index=True)
 
 def main():
     """Função principal da aplicação"""
@@ -556,28 +757,41 @@ def main():
     
     # Configurações na sidebar
     capacidade = criar_configuracao()
+    
+    # Criação das abas
+    tab1, tab2 = st.tabs(["Simulador", "Guia de Uso"])
+    
+    with tab1:
         
-    # Área principal do simulador
-    itens_selecionados = criar_selecao_itens(capacidade)
+        # Área principal do simulador
+        itens_selecionados = criar_selecao_itens(capacidade)
+        
+        # Botão para executar algoritmo
+        if itens_selecionados:
+            if st.button("Executar Algoritmo Knapsack", type="primary", use_container_width=True):
+                # Cria solver
+                solver = KnapsackSolver(capacidade)
+                for item in itens_selecionados:
+                    solver.adicionar_item(item)
+                
+                st.session_state.solver = solver
+                
+                # Executa algoritmo simplificado
+                executar_algoritmo(solver)
+                st.session_state.mostrar_resultados = True
+        
+        # Botão para mostrar resultados
+        if st.session_state.algoritmo_executado and not st.session_state.mostrar_resultados:
+            if st.button("Visualizar Resultados e Análises", type="secondary", use_container_width=True):
+                st.session_state.mostrar_resultados = True
+        
+        # Mostra resultados se solicitado
+        if st.session_state.mostrar_resultados:
+            mostrar_resultados_analises()
     
-    # Botão para executar algoritmo
-    if itens_selecionados:
-        if st.button("Executar Algoritmo Knapsack", type="primary", use_container_width=True):
-            # Cria solver
-            solver = KnapsackSolver(capacidade)
-            for item in itens_selecionados:
-                solver.adicionar_item(item)
-            
-            st.session_state.solver = solver
-            
-            # Executa algoritmo simplificado
-            executar_algoritmo(solver)
-            st.session_state.mostrar_resultados = True
-    
-    # Botão para mostrar resultados
-    if st.session_state.algoritmo_executado and not st.session_state.mostrar_resultados:
-        if st.button("Visualizar Resultados e Análises", type="secondary", use_container_width=True):
-            st.session_state.mostrar_resultados = True       
+    with tab2:
+        # Aba de ajuda
+        criar_aba_ajuda()
 
 if __name__ == "__main__":
     main()
