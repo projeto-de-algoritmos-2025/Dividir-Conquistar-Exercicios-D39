@@ -40,7 +40,7 @@ python --version  # Deve ser 3.8 ou superior
 
 ### 2. Clonar o Repositório
 ```bash
-git clone [URL_DO_REPOSITORIO]
+git clone https://github.com/projeto-de-algoritmos-2025/PD-Bagagem.git
 cd PD-Bagagem
 ```
 
