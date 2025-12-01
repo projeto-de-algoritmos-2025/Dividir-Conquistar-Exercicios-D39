@@ -168,7 +168,7 @@ def criar_configuracao():
     return capacidade
 
 def criar_header():
-    """Cria o header"""
+    """Cria o header minimalista da aplicação"""
     st.markdown("""
     <div class="main-header">
         <h1 class="main-title">Simulador de Bagagem</h1>
@@ -176,6 +176,153 @@ def criar_header():
     </div>
     """, unsafe_allow_html=True)
     
+def criar_aba_ajuda():
+    """Cria a aba de ajuda com passo a passo"""
+    st.header("Como Usar o Simulador")
+    
+    st.markdown("""
+    <div class="info-box">
+        <strong>Objetivo:</strong> Aprender como o algoritmo Knapsack com Programação Dinâmica 
+        encontra a combinação ótima de itens que maximiza a utilidade respeitando o limite de peso.
+    </div>
+    """, unsafe_allow_html=True)
+    
+    st.subheader("Passo a Passo")
+    
+    # Passo 1
+    st.markdown("""
+    <div class="step-box">
+        <div style="display: flex; align-items: center;">
+            <div class="step-number">1</div>
+            <div>
+                <strong>Configure sua bagagem</strong><br>
+                <small>Na barra lateral, escolha entre Bagagem de Mão (10kg) ou Bagagem de Despacho (23kg)</small>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Passo 2
+    st.markdown("""
+    <div class="step-box">
+        <div style="display: flex; align-items: center;">
+            <div class="step-number">2</div>
+            <div>
+                <strong>Filtre e ordene os itens</strong><br>
+                <small>Use os filtros de categoria e ordenação para explorar os 70+ itens disponíveis</small>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Passo 3
+    st.markdown("""
+    <div class="step-box">
+        <div style="display: flex; align-items: center;">
+            <div class="step-number">3</div>
+            <div>
+                <strong>Selecione os itens desejados</strong><br>
+                <small>Clique nos checkboxes dos itens que você gostaria de levar na viagem</small>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Passo 4
+    st.markdown("""
+    <div class="step-box">
+        <div style="display: flex; align-items: center;">
+            <div class="step-number">4</div>
+            <div>
+                <strong>Execute o algoritmo</strong><br>
+                <small>Escolha o modo de visualização e clique em "Executar Algoritmo Knapsack"</small>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Passo 5
+    st.markdown("""
+    <div class="step-box">
+        <div style="display: flex; align-items: center;">
+            <div class="step-number">5</div>
+            <div>
+                <strong>Analise os resultados</strong><br>
+                <small>Veja a solução ótima, compare com sua seleção inicial e entenda as decisões do algoritmo</small>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Observações importantes
+    st.subheader("Observações Importantes")
+    st.markdown("""
+        **Entendendo a Razão U/P:**
+        - Utilidade ÷ Peso = Eficiência do item
+        - Razão alta = mais utilidade por kg
+        - A Programação Dinâmica considera todas as combinações, não apenas a razão U/P
+        """)
+        
+    st.markdown("""
+        **Análise Final:**
+        - Compara sua seleção vs solução ótima
+        - Explica por que alguns itens não foram incluídos
+        - Mostra estatísticas detalhadas
+        """)
+    
+
+def criar_adicionar_item():
+    """Cria seção para adicionar novo item personalizado"""
+    with st.expander("Adicionar Novo Item"):
+        col1, col2, col3 = st.columns(3)
+        
+        with col1:
+            nome_item = st.text_input("Nome do Item:", key="novo_item_nome")
+        
+        with col2:
+            peso_item = st.number_input(
+                "Peso (kg):", 
+                min_value=0.1, 
+                max_value=50.0, 
+                value=1.0, 
+                step=0.1,
+                key="novo_item_peso"
+            )
+        
+        with col3:
+            utilidade_item = st.number_input(
+                "Utilidade:", 
+                min_value=1, 
+                max_value=100, 
+                value=10, 
+                step=1,
+                key="novo_item_utilidade"
+            )
+        
+        col4, col5 = st.columns(2)
+        
+        with col4:
+            categoria_item = st.selectbox(
+                "Categoria:",
+                obter_categorias_disponiveis(),
+                key="novo_item_categoria"
+            )
+        
+        with col5:
+            if st.button("Adicionar Item", type="primary"):
+                if nome_item and nome_item.strip():
+                    # Cria novo item
+                    novo_item = Item(nome_item.strip(), peso_item, utilidade_item, categoria_item)
+                    
+                    # Adiciona à sessão (lista de itens personalizados)
+                    if 'itens_personalizados' not in st.session_state:
+                        st.session_state.itens_personalizados = []
+                    
+                    st.session_state.itens_personalizados.append(novo_item)
+                    st.success(f"Item '{nome_item}' adicionado com sucesso!")
+                    st.rerun()
+                else:
+                    st.error("Por favor, insira um nome para o item.")
 
 def criar_selecao_itens(capacidade):
     """Cria a seção principal de seleção de itens"""
@@ -209,6 +356,9 @@ def criar_selecao_itens(capacidade):
             ["Razão Utilidade/Peso", "Nome", "Peso", "Utilidade"],
             key="ordenar_filtro"
         )
+    
+    # Seção para adicionar novos itens
+    criar_adicionar_item()
     
     # Carrega e filtra itens
     todos_itens = obter_itens_viagem()
@@ -396,8 +546,7 @@ def mostrar_tabela_dp_simples(solver):
             height=400
         )
         
-        st.plotly_chart(fig, use_container_width=True, key=f"dp_table_{incrementar_contador()}")
-
+        st.plotly_chart(fig, use_container_width=True, key=f"dp_table_{incrementar_contador()}")      
 
 def main():
     """Função principal da aplicação"""
@@ -407,7 +556,7 @@ def main():
     
     # Configurações na sidebar
     capacidade = criar_configuracao()
-    
+        
     # Área principal do simulador
     itens_selecionados = criar_selecao_itens(capacidade)
     
@@ -428,8 +577,7 @@ def main():
     # Botão para mostrar resultados
     if st.session_state.algoritmo_executado and not st.session_state.mostrar_resultados:
         if st.button("Visualizar Resultados e Análises", type="secondary", use_container_width=True):
-            st.session_state.mostrar_resultados = True
-
+            st.session_state.mostrar_resultados = True       
 
 if __name__ == "__main__":
     main()
