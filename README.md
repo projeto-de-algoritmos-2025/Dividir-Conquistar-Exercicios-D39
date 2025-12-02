@@ -68,8 +68,6 @@ streamlit run app.py
 - Abra o navegador em: **http://localhost:8501**
 - A interface web será carregada automaticamente
 
-### 6. Acesso a aplicação pelo Gitpages
-
 
 ## Como Usar
 
@@ -110,4 +108,4 @@ PD-Bagagem/
 
 ### Vídeo de Apresentação
 
-[Link do vídeo]
+[Link do vídeo](https://www.youtube.com/watch?v=Ru6m-T-ohr4)
